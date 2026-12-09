@@ -1,78 +1,32 @@
-# Core System Design Document
+# Core Design Document
 
 ## 1. User Stories
-
-1. As a user, I want to register an account so that I can access the platform.
-2. As a user, I want to log in securely so that I can access my account.
-3. As a user, I want to create a community so that people with similar interests can connect.
-4. As a user, I want to view all available communities so that I can discover groups.
-5. As a user, I want to search for communities by name so that I can find specific groups.
-6. As a user, I want to join a community so that I can participate in its activities.
-7. As a community administrator, I want to manage community information and members.
-8. As a platform administrator, I want to manage users and communities to maintain the platform.
+1. **Browse Communities:** As a user, I want to view a list of communities so I can discover groups to join.
+2. **Search Communities:** As a user, I want to search communities by name so I can quickly find relevant topics.
+3. **View Community Details:** As a user, I want to view a single community's details by ID so I can decide whether to participate.
+4. **Create a Community:** As an authenticated user or member, I want to create a new community with a name, description, and type so I can start a space around a shared topic.
+5. **Manage Membership:** As a user, I want to join and leave communities so my active memberships stay up to date.
+6. **Moderate Content & Members:** As a community moderator or admin, I want to update community settings and manage posts or members so the space stays safe and on-topic.
 
 ## 2. Roles
-
-### Platform-Level Roles
-
-- **Platform Admin:** Manages the entire platform, users, communities and system settings.
-- **User:** Can register, log in, create communities and participate in communities.
-
-### Community-Level Roles
-
-- **Owner:** Creates a community and has full control over it.
-- **Moderator:** Helps manage community activities, members and content.
-- **Member:** Joins communities and participates in discussions.
+* **Platform Level:**
+  * **Member / User:** Can browse public communities, view details, create communities (subject to rules), join/leave groups, and create posts/comments.
+  * **Admin:** Has platform-wide oversight, can inspect or moderate any community, and can manage system-level settings or users.
+* **Community Level:**
+  * **Member:** Standard participant in the community who can read and contribute content.
+  * **Moderator / Owner:** Manages community details, member roles, and content moderation within that specific community.
 
 ## 3. Entities
+1. **User:** `id`, `name`, `email`, `role`, `createdAt`
+2. **Community:** `id`, `name`, `description`, `type`, `createdAt`
+3. **Membership:** `id`, `userId`, `communityId`, `role`, `joinedAt`
+4. **Post:** `id`, `communityId`, `authorId`, `title`, `content`, `createdAt`
+5. **Comment:** `id`, `postId`, `authorId`, `body`, `createdAt`
 
-### 1. User
-- id: Unique identifier.
-- name: User's full name.
-- email: User's email address.
-- password: Hashed password.
-- createdAt: Account creation date.
+## 4. API Endpoints
 
-### 2. Community
-- id: Unique identifier.
-- name: Community name.
-- description: Community description.
-- type: Community category or type.
-- createdAt: Creation date.
-
-### 3. Membership
-- id: Unique identifier.
-- userId: ID of the user.
-- communityId: ID of the community.
-- role: User's role in the community.
-- joinedAt: Date the user joined.
-
-### 4. Post
-- id: Unique identifier.
-- userId: ID of the author.
-- communityId: ID of the community.
-- title: Post title.
-- content: Post content.
-- createdAt: Creation date.
-
-### 5. Comment
-- id: Unique identifier.
-- userId: ID of the author.
-- postId: ID of the post.
-- content: Comment text.
-- createdAt: Creation date.
-
-## 4. API
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/communities | Create a community |
-| GET | /api/communities | Get all communities |
-| GET | /api/communities?search=name | Search communities by name |
-| GET | /api/communities/:id | Get a community by ID |
-| POST | /api/users | Register a user |
-| POST | /api/auth/login | Log in a user |
-| POST | /api/communities/:id/join | Join a community |
-| GET | /api/communities/:id/members | Get community members |
-| POST | /api/communities/:id/posts | Create a post |
-| POST | /api/posts/:id/comments | Add a comment |
+| Method | Path | Description | Query / Params / Body | Response |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/communities` | List communities (optionally filtered by name) | `?search=<string>` (optional) | `200 OK` — array of `Community` |
+| `GET` | `/api/communities/:id` | Get a single community by ID | `:id` path param | `200 OK` — `Community`, or `404 Not Found` |
+| `POST` | `/api/communities` | Create a new community | Body: `{ name, description, type }` | `201 Created` — created `Community` |
