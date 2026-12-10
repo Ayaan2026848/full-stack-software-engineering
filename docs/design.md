@@ -1,32 +1,44 @@
-# Core Design Document
+# Community Core - Design
 
-## 1. User Stories
-1. **Browse Communities:** As a user, I want to view a list of communities so I can discover groups to join.
-2. **Search Communities:** As a user, I want to search communities by name so I can quickly find relevant topics.
-3. **View Community Details:** As a user, I want to view a single community's details by ID so I can decide whether to participate.
-4. **Create a Community:** As an authenticated user or member, I want to create a new community with a name, description, and type so I can start a space around a shared topic.
-5. **Manage Membership:** As a user, I want to join and leave communities so my active memberships stay up to date.
-6. **Moderate Content & Members:** As a community moderator or admin, I want to update community settings and manage posts or members so the space stays safe and on-topic.
+## User Stories
 
-## 2. Roles
-* **Platform Level:**
-  * **Member / User:** Can browse public communities, view details, create communities (subject to rules), join/leave groups, and create posts/comments.
-  * **Admin:** Has platform-wide oversight, can inspect or moderate any community, and can manage system-level settings or users.
-* **Community Level:**
-  * **Member:** Standard participant in the community who can read and contribute content.
-  * **Moderator / Owner:** Manages community details, member roles, and content moderation within that specific community.
+- As a resident, I want to browse available communities so I can discover spaces relevant to me.
+- As a resident, I want to search communities by name so I can quickly find a specific group or estate.
+- As a resident, I want to view a single community's details by ID so I can read its description and type before joining.
+- As a member, I want to create a new community so I can start a space around a shared interest or initiative.
+- As a member, I want to join and leave communities so my memberships stay accurate.
+- As a moderator or admin, I want to manage community details, posts, members, and comments so the community stays safe and well-organized.
 
-## 3. Entities
-1. **User:** `id`, `name`, `email`, `role`, `createdAt`
-2. **Community:** `id`, `name`, `description`, `type`, `createdAt`
-3. **Membership:** `id`, `userId`, `communityId`, `role`, `joinedAt`
-4. **Post:** `id`, `communityId`, `authorId`, `title`, `content`, `createdAt`
-5. **Comment:** `id`, `postId`, `authorId`, `body`, `createdAt`
+## Roles
 
-## 4. API Endpoints
+| Level | Role | Can do |
+| :--- | :--- | :--- |
+| Platform | Member / User | Browse communities, search by name, view community details, create communities, join/leave communities, and create posts or comments |
+| Platform | Admin | Oversee all communities, moderate content/members across the platform, and manage system settings or users |
+| Community | Member | Read community content, participate in discussions, and post/comment within joined communities |
+| Community | Moderator / Owner | Edit community details, manage member roles/access, and moderate posts and comments in the community |
 
-| Method | Path | Description | Query / Params / Body | Response |
-| :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/communities` | List communities (optionally filtered by name) | `?search=<string>` (optional) | `200 OK` — array of `Community` |
-| `GET` | `/api/communities/:id` | Get a single community by ID | `:id` path param | `200 OK` — `Community`, or `404 Not Found` |
-| `POST` | `/api/communities` | Create a new community | Body: `{ name, description, type }` | `201 Created` — created `Community` |
+## Entities
+
+### User
+- `id`, `email`, `passwordHash`, `displayName`, `role`, `profile` (`bio`, `location`, `skills[]`), `createdAt`
+
+### Community
+- `id`, `name`, `description`, `type`, `createdAt`
+
+### Membership
+- `id`, `userId`, `communityId`, `role`, `joinedAt`
+
+### Post
+- `id`, `communityId`, `authorId`, `title`, `content`, `createdAt`
+
+### Comment
+- `id`, `postId`, `authorId`, `body`, `createdAt`
+
+## API
+
+| Method | URL | Purpose | Who can call it |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/communities` | List communities (optional `?search=` filter by name) | Member / User, Admin |
+| `GET` | `/api/communities/:id` | Get a single community by ID (`404` if not found) | Member / User, Admin |
+| `POST` | `/api/communities` | Create a new community (`201 Created`) | Member / User, Admin |
